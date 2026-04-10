@@ -1,0 +1,117 @@
+learner_id,name,cohort,mentor_id,enrolled_date,risk_level,avg_score,total_retries,total_time_spent,total_sessions,avg_rating,trend_score,trend_label,severity,priority_score,issue_type,recommended_action,insight
+L007,Learner 7,Cohort-B,mentor_102,2026-02-13 09:00:22,high,64.625,22,530,29,3.8,-23.6,declining,high,7.2,systemic,Escalate to content team (module issue),"**Problem:** The learner is experiencing a significant decline in performance, as indicated by a score of 64.625, which is below the desired threshold for mastery. With 22 retries across 29 sessions, it suggests a struggle to grasp the material, leading to a high severity rating. The total time spent (530 minutes) indicates a substantial investment of effort, yet the systemic issue points to underlying problems that may not be addressed by simply retrying assessments.
+
+**Action:** To address the learner's challenges, a targeted intervention plan is necessary. First, conduct a diagnostic assessment to identify specific areas of weakness within the content. This should be followed by personalized study sessions focusing on those identified topics, utilizing varied resources such as videos, interactive exercises, and one-on-one tutoring if possible. Additionally, implement a reflective practice where the learner reviews incorrect answers from previous attempts to understand their mistakes. Encourage setting small, achievable goals for each session to build confidence and track progress, aiming to reverse the declining trend. Regular check-ins to assess understanding and adjust the learning strategy will also be crucial in fostering improvement."
+L028,Learner 28,Cohort-B,mentor_102,2026-02-09 09:00:22,high,59.625,16,506,22,3.6666666666666665,-18.1,declining,high,6.6,systemic,Escalate to content team (module issue),"**Problem:** The learner is facing a systemic issue reflected in a declining trend in their scores, currently at 59.625, which indicates they are struggling to grasp the material effectively. With 16 retries across 22 sessions, it suggests that the learner is attempting to engage with the content but is not achieving mastery, leading to frustration and a high severity rating of their issues.
+
+**Action:** To address this, it is crucial to implement a structured review and intervention plan. First, conduct a diagnostic assessment to identify specific areas of weakness within the content. Focus on the topics where the learner has the most retries and lowest performance. Based on the findings, create a tailored study plan that includes targeted practice sessions, possibly reducing the number of topics covered at once to enhance focus and retention. Additionally, consider incorporating varied learning resources, such as interactive tools or peer study groups, to reinforce understanding. Schedule regular check-ins to monitor progress and adjust the plan as needed, ensuring the learner feels supported and motivated throughout the process."
+L042,Learner 42,Cohort-A,mentor_101,2026-02-13 09:00:22,high,67.625,13,637,23,0.0,-22.8,declining,high,6.3,systemic,Escalate to content team (module issue),"**Problem:** The learner is experiencing a significant decline in performance, as indicated by a score of 67.625, which is below the expected threshold for proficiency. With a high severity rating and a systemic issue, it suggests that the learner is struggling with foundational concepts or skills that are critical for their overall understanding. The fact that they have attempted 13 retries over 23 sessions indicates persistent difficulty, and the total time spent of 637 minutes suggests they are investing considerable effort without seeing improvement.
+
+**Action:** To address this issue, a targeted intervention plan should be implemented. First, conduct a diagnostic assessment to identify specific areas of weakness within the subject matter. Focus on the concepts that have been most challenging, as indicated by the retries. Based on the assessment results, create a personalized study plan that includes:
+
+1. **Focused Review Sessions:** Schedule shorter, more frequent review sessions (e.g., 30 minutes) that concentrate on one or two key concepts at a time, rather than attempting to cover too much material in one go.
+
+2. **Utilize Different Learning Modalities:** Incorporate various resources such as videos, interactive simulations, and practice problems to cater to different learning styles. This can help reinforce understanding and retention.
+
+3. **Set Incremental Goals:** Establish small, achievable goals for each session to help build confidence. For example, aim for a 5-point increase in the score over the next few sessions.
+
+4. **Regular Check-ins:** Schedule weekly check-ins to assess progress and adjust the study plan as needed. This will provide accountability and allow for timely intervention if the learner continues to struggle.
+
+5. **Encourage Reflection:** After each session, have the learner reflect on what they found challenging and what strategies helped them understand better. This can promote metacognitive skills and self-awareness in their learning process.
+
+By implementing these targeted actions, the learner may begin to reverse the declining trend and build a stronger foundation for future success."
+L058,Learner 58,Cohort-B,mentor_102,2026-02-11 09:00:22,low,74.0,9,808,33,0.0,-24.0,declining,high,5.9,systemic,Escalate to content team (module issue),"**Problem:** The learner is experiencing a significant decline in performance, as indicated by their score of 74.0, which is concerning given the high severity rating. With 9 retries across 33 sessions, it suggests persistent difficulties with the material that have not been adequately addressed. The total time spent of 808 minutes indicates a substantial investment of effort, yet the learner is not seeing improvement, which points to a systemic issue in understanding or engagement with the content.
+
+**Action:** To address the systemic issues, it is crucial to conduct a thorough review of the learner's performance across different topics or areas of study. Identify specific subjects or concepts where the learner struggles the most, as repeated attempts have not led to mastery. Implement targeted interventions, such as personalized tutoring sessions focusing on those weak areas, and consider breaking down complex topics into smaller, more manageable parts. Additionally, encourage the learner to engage in active learning techniques, such as summarizing information, teaching back concepts, or applying knowledge in practical scenarios. Regular check-ins to monitor progress and adjust strategies will be essential to reversing the declining trend."
+L051,Learner 51,Cohort-A,mentor_101,2026-02-10 09:00:22,low,72.5,9,1062,32,0.0,-17.2,declining,high,5.9,systemic,Escalate to content team (module issue),"**Problem:** The learner is experiencing a significant decline in performance, as indicated by a score of 72.5, which is below the expected threshold for proficiency. With a high severity rating and a systemic issue, this suggests that the learner is struggling with foundational concepts or skills that are critical for success. The fact that they have attempted 9 retries across 32 sessions, spending a total of 1062 minutes, indicates persistent effort but ineffective learning strategies or resources.
+
+**Action:** To address this decline, it is essential to conduct a diagnostic assessment to identify specific areas of weakness. Focus on the following steps:
+
+1. **Identify Key Concepts:** Review the content covered in the sessions to pinpoint which topics have the lowest scores. This could involve analyzing performance on specific questions or modules to find patterns in errors.
+
+2. **Tailored Study Plan:** Develop a personalized study plan that emphasizes these weak areas. Allocate more time to these topics, potentially reducing time spent on areas where the learner is already proficient.
+
+3. **Utilize Different Resources:** Encourage the learner to explore alternative learning resources, such as videos, interactive exercises, or study groups, which may present the material in a more engaging or comprehensible manner.
+
+4. **Regular Check-ins:** Schedule weekly check-ins to monitor progress and adjust the study plan as necessary. This will help maintain motivation and accountability.
+
+5. **Mindset and Motivation:** Address any potential mindset issues by discussing the importance of resilience in learning. Encourage the learner to view challenges as opportunities for growth rather than setbacks.
+
+By implementing these targeted actions, the learner can work towards reversing the declining trend and improving their overall performance."
+L060,Learner 60,Cohort-A,mentor_101,2026-02-10 09:00:22,medium,71.25,9,960,35,0.0,-28.5,declining,high,5.9,systemic,Escalate to content team (module issue),"**Problem:** The learner is experiencing a significant decline in performance, as indicated by a score of 71.25 and a high severity rating. With 9 retries and 35 sessions, it suggests that the learner is struggling to grasp the material effectively, leading to frustration and a lack of progress. The total time spent of 960 minutes indicates a considerable investment of effort, yet the systemic issues suggest that the learner may not be utilizing effective study strategies or resources.
+
+**Action:** To address this situation, the learner should implement a structured review plan focusing on the areas where they have struggled the most. This could involve:
+
+1. **Identifying Weak Areas:** Analyze the specific topics or types of questions that led to lower scores during the 9 retries. This can be done by reviewing past assessments and noting patterns in mistakes.
+
+2. **Targeted Study Sessions:** Instead of broad study sessions, the learner should dedicate specific sessions (e.g., 3-4 sessions) to each weak area, using targeted resources such as videos, practice questions, or study groups.
+
+3. **Active Learning Techniques:** Encourage the use of active learning strategies, such as teaching the material to someone else, creating flashcards, or engaging in problem-solving exercises, to reinforce understanding.
+
+4. **Regular Check-ins:** Set up a schedule for regular self-assessment (e.g., weekly quizzes) to monitor progress and adjust study strategies as needed. This could help in identifying if the new approach is effective.
+
+5. **Seek Support:** If possible, the learner should consider reaching out for additional support, such as tutoring or joining study groups, to gain different perspectives and explanations on challenging topics.
+
+By focusing on these targeted actions, the learner can begin to reverse the declining trend and improve their understanding and performance in the subject matter."
+L043,Learner 43,Cohort-B,mentor_102,2026-02-13 09:00:22,low,71.0,8,709,42,0.0,-29.7,declining,high,5.8,systemic,Escalate to content team (module issue),"**Problem:** The learner has a score of 71.0, which indicates a passing level but is concerning given the trend of decline. With 8 retries over 42 sessions, it suggests persistent difficulties in grasping the material. The total time spent of 709 minutes indicates a significant investment of effort, yet the high severity of the issue points to systemic problems in understanding or applying the concepts.
+
+**Action:** To address the declining trend and systemic issues, the learner should engage in a targeted review of the foundational concepts that are causing confusion. This could involve:
+
+1. **Identify Weak Areas:** Analyze the specific topics or types of questions where the learner struggles the most. Use the data from the sessions to pinpoint patterns in incorrect responses.
+  
+2. **Focused Study Sessions:** Dedicate the next few sessions (e.g., 5 sessions) to these weak areas, using a mix of resources such as videos, textbooks, and practice problems to reinforce understanding.
+
+3. **Active Learning Techniques:** Incorporate active learning strategies, such as teaching the material to someone else or applying concepts to real-world scenarios, to deepen comprehension.
+
+4. **Regular Check-ins:** Schedule brief, regular check-ins (e.g., weekly) to monitor progress and adjust the study plan based on improvements or ongoing challenges.
+
+5. **Seek Support:** If possible, consider joining a study group or seeking help from a tutor to provide additional perspectives and explanations on difficult topics.
+
+By implementing these actions, the learner can work towards reversing the declining trend and improving their overall understanding and performance."
+L049,Learner 49,Cohort-B,mentor_102,2026-02-12 09:00:22,high,62.125,7,499,19,0.0,-58.7,declining,high,5.7,systemic,Escalate to content team (module issue),"**Problem:** The learner is experiencing a significant decline in performance, as indicated by a score of 62.125, which suggests they are struggling to grasp the material effectively. With 7 retries over 19 sessions, it is evident that they are not retaining information or applying concepts successfully. The high severity rating indicates that this is a systemic issue, likely rooted in foundational knowledge gaps or ineffective study strategies. The total time spent (499 minutes) suggests that while the learner is investing time, it may not be yielding the desired results.
+
+**Action:** To address this systemic issue, the learner should undertake a targeted review of foundational concepts that are critical for understanding the material. Here’s a step-by-step action plan:
+
+1. **Identify Key Weak Areas:** Analyze previous assessments to pinpoint specific topics or types of questions where the learner consistently underperforms. This could involve reviewing the questions they missed most frequently.
+
+2. **Focused Study Sessions:** Dedicate the next 5 sessions (approximately 150 minutes) to these identified weak areas. Use a mix of resources, such as videos, textbooks, and practice problems, to reinforce understanding.
+
+3. **Active Learning Techniques:** Encourage the learner to engage in active learning methods, such as teaching the material to someone else, creating flashcards, or summarizing concepts in their own words. This can enhance retention and comprehension.
+
+4. **Regular Self-Assessment:** After each focused study session, the learner should take a short quiz or practice test on the material covered to gauge improvement and reinforce learning.
+
+5. **Seek Feedback:** If possible, the learner should consult with a mentor or instructor to discuss their progress and clarify any lingering doubts about the material.
+
+6. **Monitor Progress:** After implementing these strategies, the learner should track their scores over the next few sessions to see if there is an upward trend. Adjust the study plan based on what is or isn’t working.
+
+By concentrating on foundational knowledge and employing active learning strategies, the learner can work towards reversing the declining trend and improving their overall performance."
+L017,Learner 17,Cohort-C,mentor_103,2026-02-14 09:00:22,low,69.125,7,935,30,3.0,-25.5,declining,high,5.7,individual,Immediate 1:1 mentor intervention,"**Problem:** The learner is experiencing a significant decline in performance, as indicated by a score of 69.125, which is below the expected threshold for mastery. With a high severity rating and 7 retries over 30 sessions, it suggests persistent struggles with the material. The total time spent (935 minutes) indicates a considerable investment of effort, yet the lack of improvement points to ineffective study strategies or a misunderstanding of core concepts.
+
+**Action:** To address these issues, the learner should focus on targeted review sessions that concentrate on the specific areas where they are struggling. Given the high number of retries, it may be beneficial to analyze the content of those attempts to identify common mistakes or misunderstandings. 
+
+1. **Content Review:** Break down the material into smaller, manageable sections and spend dedicated time (e.g., 20-30 minutes) on each section, ensuring comprehension before moving on.
+   
+2. **Practice Problems:** After reviewing each section, engage in practice problems that specifically relate to those concepts. Aim for at least 10-15 problems per section to reinforce understanding.
+
+3. **Seek Feedback:** If possible, work with a mentor or tutor to discuss the areas of difficulty. Having someone explain concepts in different ways can provide clarity.
+
+4. **Reflection:** After each session, take 5-10 minutes to reflect on what was learned and what still feels unclear. This can help in adjusting future study sessions to focus on persistent gaps in understanding.
+
+5. **Set Goals:** Establish short-term goals for each study session (e.g., ""I will understand the concept of X by the end of this session"") to create a sense of achievement and direction.
+
+By implementing these focused strategies, the learner can work towards reversing the declining trend and improving their overall performance."
+L027,Learner 27,Cohort-A,mentor_101,2026-02-09 09:00:22,low,77.125,7,952,42,2.75,-24.0,declining,high,5.7,systemic,Escalate to content team (module issue),"**Problem:** The learner has a score of 77.125, which indicates a moderate level of understanding, but the trend is declining. With 7 retries and 42 sessions, it suggests that the learner is struggling to grasp the material effectively. The high severity and systemic issue indicate that the problem may not be isolated to specific topics but rather a broader understanding or approach to learning.
+
+**Action:** To address the declining trend and systemic issues, the learner should implement a structured review plan. This could include:
+
+1. **Identify Weak Areas:** Analyze the specific topics or types of questions where the learner is consistently struggling. This can be done by reviewing past sessions and identifying patterns in incorrect answers.
+
+2. **Focused Study Sessions:** Dedicate the next 5 sessions (approximately 120-150 minutes) to these identified weak areas. Use active learning techniques such as summarizing concepts, teaching back to someone else, or creating flashcards.
+
+3. **Limit Retakes:** Instead of retrying the same material multiple times, focus on understanding the concepts first before attempting to retake assessments. This can help reduce the number of retries and improve retention.
+
+4. **Seek Help:** Consider joining a study group or finding a mentor/tutor who can provide personalized guidance on challenging topics. Engaging with peers can also enhance understanding through discussion.
+
+5. **Time Management:** With 952 minutes already spent, evaluate how this time is being utilized. Ensure that study sessions are productive and focused, possibly by setting specific goals for each session.
+
+By following this tailored action plan, the learner can work towards stabilizing their performance and reversing the declining trend."

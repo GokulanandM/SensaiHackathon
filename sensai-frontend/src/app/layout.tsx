@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "@/providers/SessionProvider";
 import { IntegrationProvider } from "@/context/IntegrationContext";
+import { CourseStoreProvider } from "@/context/CourseContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,7 +40,9 @@ export default function RootLayout({
       >
         <SessionProvider>
           <IntegrationProvider>
-            {children}
+            <CourseStoreProvider>
+              {children}
+            </CourseStoreProvider>
           </IntegrationProvider>
         </SessionProvider>
       </body>

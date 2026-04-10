@@ -6,6 +6,8 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
+const ROLE_STORAGE_KEY = "sensai_user_role";
+
 // Create a separate component that uses useSearchParams
 function LoginContent() {
     const router = useRouter();
@@ -16,7 +18,12 @@ function LoginContent() {
     // Redirect if already authenticated
     useEffect(() => {
         if (session) {
-            router.push(callbackUrl);
+            const savedRole = typeof window !== "undefined"
+                ? localStorage.getItem(ROLE_STORAGE_KEY)
+                : null;
+            // If the user has already picked a role, honour the original callbackUrl;
+            // otherwise send them to the role-selection screen first.
+            router.push(savedRole ? callbackUrl : "/role-select");
         }
     }, [session, callbackUrl, router]);
 

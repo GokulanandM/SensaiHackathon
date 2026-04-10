@@ -15,6 +15,10 @@ export async function middleware(request: NextRequest) {
   // Define authentication paths
   const authRoutes = ['/login']
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route))
+
+  // Routes that require authentication but should never redirect back to /login mid-flow
+  const postAuthRoutes = ['/role-select', '/student', '/mentor', '/operator', '/content-creator']
+  const isPostAuthRoute = postAuthRoutes.some(route => pathname.startsWith(route))
   
   // Public paths that don't require authentication
   const publicPaths = ['/api/auth']
@@ -33,6 +37,16 @@ export async function middleware(request: NextRequest) {
     }
     // Allow non-logged in users to access auth pages
     return NextResponse.next()
+  }
+
+  // /role-select and similar post-auth setup pages: allow if logged in, redirect to login if not
+  if (isPostAuthRoute) {
+    if (!token) {
+      const loginUrl = new URL('/login', process.env.NEXT_PUBLIC_APP_URL);
+      loginUrl.searchParams.set('callbackUrl', encodeURI(request.nextUrl.toString()));
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
   }
   
   // Protect other routes - redirect to login if not authenticated

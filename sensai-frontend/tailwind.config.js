@@ -20,6 +20,16 @@ module.exports = {
         'xxs': '375px',
       },
       colors: {
+        brand: {
+          dark:  '#1a2a6c',
+          mid:   '#2a3f9e',
+          light: '#eff2ff',
+        },
+        status: {
+          expired: '#e53e3e',
+          success: '#16a34a',
+          info:    '#2563eb',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

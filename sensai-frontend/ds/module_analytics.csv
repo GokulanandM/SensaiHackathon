@@ -1,0 +1,25 @@
+cohort,module_id,module_name,total_learners,avg_score,fail_rate_pct,avg_retries,dropout_rate_pct,common_error_tag
+Cohort-A,MOD-01,Python Basics,20,76.1,0.0,0.25,4.1,none
+Cohort-A,MOD-02,Arrays & Strings,20,72.8,0.0,0.35,6.3,off_by_one
+Cohort-A,MOD-03,Recursion,20,74.6,0.0,0.25,6.1,none
+Cohort-A,MOD-04,DP Module 1,20,79.1,0.0,1.05,5.8,none
+Cohort-A,MOD-05,DP Module 2,20,53.9,80.0,3.1,19.8,recursion_overflow
+Cohort-A,MOD-06,Graphs,20,72.0,0.0,0.6,7.6,none
+Cohort-A,MOD-07,Trees,20,76.5,0.0,0.3,4.2,none
+Cohort-A,MOD-08,System Design,20,79.4,0.0,0.2,3.8,none
+Cohort-B,MOD-01,Python Basics,20,73.0,0.0,0.0,3.0,none
+Cohort-B,MOD-02,Arrays & Strings,20,77.5,0.0,0.2,5.9,off_by_one
+Cohort-B,MOD-03,Recursion,20,74.6,10.0,0.5,5.3,none
+Cohort-B,MOD-04,DP Module 1,20,75.0,5.0,0.95,3.8,none
+Cohort-B,MOD-05,DP Module 2,20,49.0,80.0,2.7,19.7,recursion_overflow
+Cohort-B,MOD-06,Graphs,20,73.5,0.0,0.35,6.4,none
+Cohort-B,MOD-07,Trees,20,79.9,0.0,0.4,6.4,none
+Cohort-B,MOD-08,System Design,20,72.7,10.0,0.5,5.4,none
+Cohort-C,MOD-01,Python Basics,20,75.7,0.0,0.15,7.5,none
+Cohort-C,MOD-02,Arrays & Strings,20,75.2,10.0,0.75,7.7,off_by_one
+Cohort-C,MOD-03,Recursion,20,76.8,5.0,0.55,7.4,none
+Cohort-C,MOD-04,DP Module 1,20,78.0,0.0,0.25,5.9,none
+Cohort-C,MOD-05,DP Module 2,20,51.3,70.0,2.7,17.2,recursion_overflow
+Cohort-C,MOD-06,Graphs,20,71.9,0.0,0.6,3.3,none
+Cohort-C,MOD-07,Trees,20,73.2,0.0,0.5,7.2,none
+Cohort-C,MOD-08,System Design,20,74.1,5.0,0.6,4.5,none

@@ -19,6 +19,9 @@
 wandb/
 uploads/
 db.sqlite
+*.sqlite
+*.sqlite3
+*.sqlite.*
 *.pem
 
 # IDE / tooling

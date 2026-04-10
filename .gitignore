@@ -1,0 +1,26 @@
+# Monorepo — keep build artifacts, deps, and secrets out of git
+**/.venv/
+**/node_modules/
+**/.next/
+**/out/
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+
+# Env and secrets
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Logs and local data
+**/src/logs/
+*.log
+wandb/
+uploads/
+db.sqlite
+*.pem
+
+# IDE / tooling
+.specstory/
+.cursorindexingignore

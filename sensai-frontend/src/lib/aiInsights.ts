@@ -339,7 +339,95 @@ export function buildMentorContext(opts: {
   };
 }
 
-// ── Content Creator context (R1–R8) ──────────────────────────────
+// ── Feedback intervention classifier ─────────────────────────────
+/**
+ * Decides whether student feedback on a course signals:
+ *  "lesson_rethink"      — systemic content failure → creator must revise
+ *  "mentor_intervention" — individual struggle → 1:1 mentorship needed
+ *  "healthy"             — no significant issues
+ */
+function classifyFeedbackIntervention(opts: {
+  courseFeedback: CourseFeedback[];
+  completionRate: number;
+  enrolledCount:  number;
+}): {
+  interventionType: "lesson_rethink" | "mentor_intervention" | "healthy";
+  confidence:       "high" | "medium" | "low";
+  reason:           string;
+  signals: {
+    avgRating:        number | null;
+    lowRatingCount:   number;
+    lowRatingPct:     number;
+    highRatingCount:  number;
+    totalResponses:   number;
+    negativeComments: string[];
+    positiveComments: string[];
+  };
+} {
+  const { courseFeedback, completionRate, enrolledCount } = opts;
+  const total = courseFeedback.length;
+
+  const signals = {
+    avgRating:        total ? parseFloat((courseFeedback.reduce((s, f) => s + f.rating, 0) / total).toFixed(2)) : null,
+    lowRatingCount:   courseFeedback.filter(f => f.rating <= 2).length,
+    lowRatingPct:     total ? Math.round((courseFeedback.filter(f => f.rating <= 2).length / total) * 100) : 0,
+    highRatingCount:  courseFeedback.filter(f => f.rating >= 4).length,
+    totalResponses:   total,
+    negativeComments: courseFeedback.filter(f => f.rating <= 2).map(f => f.comment).filter(Boolean).slice(0, 3),
+    positiveComments: courseFeedback.filter(f => f.rating >= 4).map(f => f.comment).filter(Boolean).slice(0, 2),
+  };
+
+  // Rule 1: ≥30% gave ≤2 stars → systemic content problem
+  if (total >= 3 && signals.lowRatingPct >= 30) {
+    return {
+      interventionType: "lesson_rethink",
+      confidence: "high",
+      reason: `${signals.lowRatingPct}% of ${total} respondents rated ≤2 stars — content failing systematically`,
+      signals,
+    };
+  }
+  // Rule 2: avg < 2.5 across ≥3 responses → widespread dissatisfaction
+  if (total >= 3 && signals.avgRating !== null && signals.avgRating < 2.5) {
+    return {
+      interventionType: "lesson_rethink",
+      confidence: "high",
+      reason: `Average rating ${signals.avgRating}/5 from ${total} students — lesson explanation needs fundamental revision`,
+      signals,
+    };
+  }
+  // Rule 3: Low completion but OK rating → learners stuck, not disengaged (mentor needed)
+  if (completionRate < 40 && enrolledCount >= 3 && (signals.avgRating === null || signals.avgRating >= 3)) {
+    return {
+      interventionType: "mentor_intervention",
+      confidence: "medium",
+      reason: `${completionRate}% completion with acceptable rating — learners are stuck, not disengaged. 1:1 mentorship needed`,
+      signals,
+    };
+  }
+  // Rule 4: 1–2 isolated bad ratings among otherwise positive feedback → individual issue
+  if (total >= 3 && signals.lowRatingCount <= 2 && signals.highRatingCount > signals.lowRatingCount) {
+    return {
+      interventionType: "mentor_intervention",
+      confidence: "low",
+      reason: `${signals.lowRatingCount} isolated low rating(s) among ${total} responses — individual learner(s) struggling, not a content problem`,
+      signals,
+    };
+  }
+  return {
+    interventionType: "healthy",
+    confidence: "high",
+    reason: signals.avgRating !== null
+      ? `Avg rating ${signals.avgRating}/5 — content performing well`
+      : "No feedback yet — monitor after first cohort completes",
+    signals,
+  };
+}
+
+// Export so FeedbackClassificationPanel can also use this
+export type FeedbackIntervention = ReturnType<typeof classifyFeedbackIntervention>;
+export { classifyFeedbackIntervention };
+
+// ── Content Creator context (R1–R8 + feedback intervention) ──────
 export function buildCreatorContext(opts: {
   courses: Course[];
   lessons: Lesson[];
@@ -379,7 +467,7 @@ export function buildCreatorContext(opts: {
     .sort((a, b) => a.rating - b.rating)
     .slice(0, 5);
 
-  // R2 — Classify each course issue as individual engagement or systemic content failure
+  // R2 + Feedback intervention — classify each course
   const courseBreakdown = courses.map(c => {
     const courseLessons     = lessons.filter(l => l.courseId === c.id);
     const courseQuiz        = quizzes.find(q => q.courseId === c.id);
@@ -392,14 +480,21 @@ export function buildCreatorContext(opts: {
     const completionRate    = courseEnrollments.length
       ? Math.round(completed / courseEnrollments.length * 100) : 0;
 
-    // R2 — Issue classification
+    // R2 — Content issue classification
     const issueType = completionRate < 30 && courseLessons.length < 3
       ? "systemic_content_gap"
       : completionRate < 40
         ? "engagement_issue"
         : "healthy";
 
-    // R8 — Auto-trigger content revision if low completion + bad feedback
+    // Feedback-driven intervention classification
+    const intervention = classifyFeedbackIntervention({
+      courseFeedback,
+      completionRate,
+      enrolledCount: courseEnrollments.length,
+    });
+
+    // R8 — Auto-trigger content revision if systemic + low completion
     const avgRatingNum = avgRating ? parseFloat(avgRating) : 5;
     const autoTrigger  = completionRate < 30 && avgRatingNum < 3;
 
@@ -414,15 +509,19 @@ export function buildCreatorContext(opts: {
       quizQuestions:  courseQuiz?.questions.length ?? 0,
       assessments:    courseAsmts.length,
       avgRating,
-      lowFeedbackComments: courseFeedback.filter(f => f.rating <= 2).map(f => f.comment).filter(Boolean).slice(0, 2),
-      // R2
+      // R2 — content issue type
       issueType,
+      // Feedback intervention decision
+      interventionType:       intervention.interventionType,
+      interventionConfidence: intervention.confidence,
+      interventionReason:     intervention.reason,
+      feedbackSignals:        intervention.signals,
       // R8
       autoTriggerRevision: autoTrigger,
     };
   });
 
-  // R5 — Platform-level engagement from learner data
+  // R5 — Platform-level engagement + pre-aggregated intervention summary for AI
   const overallEngagement = {
     totalFeedbackResponses: feedback.length,
     avgRating:              feedback.length ? (feedback.reduce((s, f) => s + f.rating, 0) / feedback.length).toFixed(1) : "none",
@@ -432,6 +531,11 @@ export function buildCreatorContext(opts: {
       stars3: feedback.filter(f => f.rating === 3).length,
       stars2: feedback.filter(f => f.rating === 2).length,
       stars1: feedback.filter(f => f.rating === 1).length,
+    },
+    interventionSummary: {
+      lessonRethinkNeeded:      courseBreakdown.filter(c => c.interventionType === "lesson_rethink").length,
+      mentorInterventionNeeded: courseBreakdown.filter(c => c.interventionType === "mentor_intervention").length,
+      healthyCourses:           courseBreakdown.filter(c => c.interventionType === "healthy").length,
     },
   };
 

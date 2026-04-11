@@ -206,8 +206,9 @@ function SubmitModal({ assignment, existing, onClose, onSubmit }: {
   onClose: () => void;
   onSubmit: (data: Omit<Submission, "id" | "submittedAt" | "status">) => void;
 }) {
-  const canFile = assignment.submissionTypes.includes("file");
-  const canText = assignment.submissionTypes.includes("text");
+  const types   = assignment.submissionTypes ?? ["text", "file"];
+  const canFile = types.includes("file");
+  const canText = types.includes("text");
   const defaultTab = existing?.type ?? (canText ? "text" : "file");
 
   const [tab, setTab]       = useState<"text" | "file">(defaultTab as "text" | "file");
@@ -498,7 +499,7 @@ export default function StudentAssessmentsPage() {
 
                     {/* submission type chips */}
                     <div className="flex items-center gap-2 mt-2 flex-wrap">
-                      {a.submissionTypes.map(t => (
+                      {(a.submissionTypes ?? ["text", "file"]).map(t => (
                         <span key={t} className="flex items-center gap-1 text-xs bg-gray-50 border border-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
                           {t === "text" ? <><PenLine size={10} /> Write Online</> : <><Paperclip size={10} /> Upload File</>}
                         </span>

@@ -5,6 +5,7 @@ import { useCourseStore } from "@/context/CourseContext";
 import { BookOpen, MessageSquare, Star, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import AIIntelligenceHub from "@/components/shared/AIIntelligenceHub";
+import FeedbackClassificationPanel from "@/components/shared/FeedbackClassificationPanel";
 import { buildCreatorContext } from "@/lib/aiInsights";
 import { MODULE_ANALYTICS } from "@/data/mentorData";
 
@@ -127,7 +128,14 @@ export default function ContentCreatorDashboard() {
         </div>
       </div>
 
-      {/* ── AI Content Performance Advisor — shown prominently ─── */}
+      {/* ── Feedback Classification — Rethink Lesson vs 1:1 Mentorship ── */}
+      <FeedbackClassificationPanel
+        courses={courses}
+        feedback={feedback}
+        enrollments={enrollments}
+      />
+
+      {/* ── AI Content Performance Advisor ───────────────────── */}
       <AIIntelligenceHub
         persona="creator"
         contextData={creatorAIContext}

@@ -7,6 +7,7 @@ import { useCourseStore } from "@/context/CourseContext";
 import { TrendingUp, TrendingDown, Minus, ChevronRight, BarChart2, BookOpen, Users } from "lucide-react";
 import LearnerProfileModal from "@/components/mentor/LearnerProfileModal";
 import AIIntelligenceHub from "@/components/shared/AIIntelligenceHub";
+import TimeSpentPanel from "@/components/shared/TimeSpentPanel";
 import { buildMentorContext } from "@/lib/aiInsights";
 
 function avatarColor(id: string) {
@@ -345,6 +346,15 @@ export default function MentorDashboard() {
           </div>
         )}
       </div>
+      {/* Time & Engagement Analytics */}
+      <div style={{ marginTop: "var(--space-6)" }}>
+        <TimeSpentPanel
+          learners={learners}
+          mode="mentor"
+          cohortFilter={selectedCohort}
+        />
+      </div>
+
       {/* AI Intelligence Panel */}
       <AIIntelligenceHub
         persona="mentor"

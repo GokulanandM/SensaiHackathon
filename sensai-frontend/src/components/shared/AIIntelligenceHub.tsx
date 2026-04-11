@@ -326,11 +326,11 @@ export default function AIIntelligenceHub({ persona, contextData, variant = "dar
           if (!courseId) throw new Error(`Course not found: "${p.courseTitle}"`);
           store.createAssignmentItem({
             courseId,
-            courseTitle:  String(p.courseTitle ?? ""),
-            title:        String(p.assignmentTitle ?? "New Assignment"),
-            description:  String(p.assignmentDesc ?? ""),
-            dueDate:      String(p.assignmentDue ?? new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0]),
-            type:         "written",
+            courseTitle:     String(p.courseTitle ?? ""),
+            title:           String(p.assignmentTitle ?? "New Assignment"),
+            description:     String(p.assignmentDesc ?? ""),
+            dueDate:         String(p.assignmentDue ?? new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0]),
+            submissionTypes: ["text", "file"],
           });
           log("success", `✓ Assignment "${p.assignmentTitle}" created for "${p.courseTitle}"`);
           break;

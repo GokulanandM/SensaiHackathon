@@ -5,19 +5,20 @@ import {
   RefreshCw, AlertTriangle, TrendingUp, Lightbulb,
   ShieldAlert, Zap, ChevronDown, ChevronUp,
   GraduationCap, Users, BookOpen, LayoutDashboard,
-  User, Layers, Cpu, Sparkles,
+  User, Layers, Cpu, Sparkles, PenLine, UserRound,
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────
 export interface AIInsight {
-  priority:    "critical" | "high" | "medium" | "low";
-  category:    string;
-  issueType:   "individual" | "systemic" | "both";
-  triggerType: "auto-trigger" | "suggested";
-  title:       string;
-  detail:      string;
-  action:      string;
-  impact:      string;
+  priority:         "critical" | "high" | "medium" | "low";
+  category:         string;
+  issueType:        "individual" | "systemic" | "both";
+  triggerType:      "auto-trigger" | "suggested";
+  interventionType?: "lesson_rethink" | "mentor_intervention" | "healthy" | "N/A";
+  title:            string;
+  detail:           string;
+  action:           string;
+  impact:           string;
 }
 
 interface AIResponse {
@@ -74,6 +75,25 @@ function IssueTypeBadge({ type, dark }: { type: AIInsight["issueType"]; dark: bo
       fontSize: 10, fontWeight: 700, letterSpacing: "0.06em",
       background: cfg.bg, color: cfg.text,
       padding: "2px 8px", borderRadius: 20,
+    }}>
+      <cfg.Icon size={9} /> {cfg.label}
+    </span>
+  );
+}
+
+// ── Intervention-type badge (creator only) ────────────────────────
+function InterventionBadge({ type, dark }: { type: AIInsight["interventionType"]; dark: boolean }) {
+  if (!type || type === "N/A" || type === "healthy") return null;
+  const cfg = type === "lesson_rethink"
+    ? { label: "Rethink Lesson", Icon: PenLine,    bg: dark ? "rgba(239,68,68,0.15)"  : "#fee2e2", text: dark ? "#f87171" : "#b91c1c" }
+    : { label: "1:1 Mentorship", Icon: UserRound,  bg: dark ? "rgba(59,130,246,0.15)" : "#dbeafe", text: dark ? "#60a5fa" : "#1d4ed8" };
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 4,
+      fontSize: 10, fontWeight: 700, letterSpacing: "0.06em",
+      background: cfg.bg, color: cfg.text,
+      padding: "2px 8px", borderRadius: 20,
+      border: `1px solid ${cfg.text}33`,
     }}>
       <cfg.Icon size={9} /> {cfg.label}
     </span>
@@ -145,6 +165,10 @@ function InsightCard({ insight, variant, expanded, onToggle }: {
             <IssueTypeBadge type={insight.issueType ?? "systemic"} dark={dark} />
             {/* R8 — Trigger type */}
             <TriggerBadge type={insight.triggerType ?? "suggested"} dark={dark} />
+            {/* Intervention type (creator only) */}
+            {insight.interventionType && insight.interventionType !== "N/A" && insight.interventionType !== "healthy" && (
+              <InterventionBadge type={insight.interventionType} dark={dark} />
+            )}
           </div>
           {/* Title */}
           <div style={{ fontSize: 13, fontWeight: 700, color: dark ? "#e5e7eb" : "#111827", lineHeight: 1.4 }}>

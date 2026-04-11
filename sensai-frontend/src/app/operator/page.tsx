@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCourseStore } from "@/context/CourseContext";
 import { LEARNERS, MODULE_ANALYTICS, PRIORITY_LEARNERS } from "@/data/mentorData";
 import AIIntelligenceHub from "@/components/shared/AIIntelligenceHub";
+import TimeSpentPanel from "@/components/shared/TimeSpentPanel";
 import { buildOperatorContext } from "@/lib/aiInsights";
 import {
   Plus, BookOpen, Users, Pencil, Trash2, X, Eye, EyeOff,
@@ -449,6 +450,12 @@ export default function OperatorDashboard() {
           </div>
         </div>
       )}
+
+      {/* ── Time & Engagement Analytics ─────────────────────────── */}
+      <TimeSpentPanel
+        learners={LEARNERS}
+        mode="operator"
+      />
 
       {/* AI Platform Intelligence */}
       <AIIntelligenceHub

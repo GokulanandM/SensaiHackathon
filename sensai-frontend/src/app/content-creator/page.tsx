@@ -1,11 +1,20 @@
 "use client";
 
+import { useMemo } from "react";
 import { useCourseStore } from "@/context/CourseContext";
 import { BookOpen, MessageSquare, Star, TrendingUp } from "lucide-react";
 import Link from "next/link";
+import AIIntelligenceHub from "@/components/shared/AIIntelligenceHub";
+import { buildCreatorContext } from "@/lib/aiInsights";
+import { MODULE_ANALYTICS } from "@/data/mentorData";
 
 export default function ContentCreatorDashboard() {
-  const { courses, lessons, feedback, enrollments } = useCourseStore();
+  const { courses, lessons, quizzes, assessments, feedback, enrollments } = useCourseStore();
+
+  const creatorAIContext = useMemo(() => buildCreatorContext({
+    courses, lessons, quizzes, assessments, feedback, enrollments,
+    moduleAnalytics: MODULE_ANALYTICS,
+  }), [courses, lessons, quizzes, assessments, feedback, enrollments]);
 
   const activeCourses  = courses.filter(c => c.status === "active");
   const totalLessons   = lessons.length;
@@ -117,6 +126,13 @@ export default function ContentCreatorDashboard() {
           </table>
         </div>
       </div>
+
+      {/* ── AI Content Performance Advisor — shown prominently ─── */}
+      <AIIntelligenceHub
+        persona="creator"
+        contextData={creatorAIContext}
+        variant="dark"
+      />
 
       {/* Recent feedback */}
       {feedback.length > 0 && (

@@ -5,10 +5,13 @@ import { useCourseStore } from "@/context/CourseContext";
 import { getYouTubeEmbedUrl } from "@/lib/courseStore";
 import type { Assessment } from "@/lib/courseStore";
 import CoursesBadgesSidebar from "@/components/student/courses/CoursesBadgesSidebar";
+import Link from "next/link";
 import {
   BookOpen, CheckCircle2, Star, X, ChevronRight, Tag, Loader2,
-  Youtube, ChevronDown, ChevronUp, Clock, Target, Trophy,
+  Youtube, ChevronDown, ChevronUp, Clock, Target, Trophy, HelpCircle,
+  Play,
 } from "lucide-react";
+import type { Quiz } from "@/lib/courseStore";
 
 const STUDENT_ID = "current_student";
 
@@ -166,6 +169,173 @@ function AssessmentModal({
   );
 }
 
+// ── Quiz Modal ─────────────────────────────────────────────────
+function QuizModal({ quiz, onClose }: { quiz: Quiz; onClose: () => void }) {
+  const [answers, setAnswers] = useState<(number | null)[]>(
+    Array(quiz.questions.length).fill(null)
+  );
+  const [submitted, setSubmitted] = useState(false);
+  const [score, setScore]         = useState(0);
+
+  const allAnswered = answers.every(a => a !== null);
+
+  const handleSubmit = () => {
+    const correct = answers.reduce<number>(
+      (acc, a, i) => acc + (a === quiz.questions[i].correctIndex ? 1 : 0), 0
+    );
+    setScore(Math.round((correct / quiz.questions.length) * 100));
+    setSubmitted(true);
+  };
+
+  const handleRetry = () => {
+    setAnswers(Array(quiz.questions.length).fill(null));
+    setSubmitted(false);
+    setScore(0);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl w-full max-w-2xl my-4 shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-indigo-50">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
+                <HelpCircle size={15} className="text-white" />
+              </div>
+              <h3 className="text-base font-bold text-gray-800">{quiz.title}</h3>
+            </div>
+            <p className="text-xs text-indigo-500 mt-0.5 pl-9">
+              {quiz.questions.length} questions · Practice quiz — no time limit
+            </p>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors">
+            <X size={16} />
+          </button>
+        </div>
+
+        {!submitted ? (
+          <>
+            <div className="p-5 flex flex-col gap-6 max-h-[65vh] overflow-y-auto">
+              {quiz.questions.map((q, qi) => (
+                <div key={q.id}>
+                  {/* Question */}
+                  <div className="flex items-start gap-2.5 mb-3">
+                    <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                      {qi + 1}
+                    </span>
+                    <p className="text-sm font-semibold text-gray-800 leading-relaxed">{q.question}</p>
+                  </div>
+                  {/* Options */}
+                  <div className="flex flex-col gap-2 pl-8">
+                    {q.options.map((opt, oi) => (
+                      <button
+                        key={oi}
+                        onClick={() => setAnswers(prev => prev.map((a, i) => i === qi ? oi : a))}
+                        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-sm text-left transition-all ${
+                          answers[qi] === oi
+                            ? "border-indigo-500 bg-indigo-50 text-indigo-800"
+                            : "border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:bg-indigo-50/40"
+                        }`}
+                      >
+                        <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] font-bold flex-shrink-0 transition-colors ${
+                          answers[qi] === oi
+                            ? "border-indigo-500 bg-indigo-500 text-white"
+                            : "border-gray-300 text-gray-400"
+                        }`}>
+                          {String.fromCharCode(65 + oi)}
+                        </span>
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50">
+              <span className="text-xs text-gray-400">
+                {answers.filter(a => a !== null).length} of {quiz.questions.length} answered
+              </span>
+              <div className="flex gap-2">
+                <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2 rounded-lg border border-gray-200 bg-white transition-colors">
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSubmit}
+                  disabled={!allAnswered}
+                  className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-2 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  <CheckCircle2 size={14} /> Submit Quiz
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          /* Result screen */
+          <div className="p-6 flex flex-col items-center">
+            {/* Score ring */}
+            <div className={`w-24 h-24 rounded-full flex flex-col items-center justify-center mb-4 shadow-inner ${
+              score >= 70 ? "bg-emerald-50 border-4 border-emerald-400" : score >= 50 ? "bg-amber-50 border-4 border-amber-400" : "bg-red-50 border-4 border-red-400"
+            }`}>
+              <span className={`text-2xl font-black ${score >= 70 ? "text-emerald-600" : score >= 50 ? "text-amber-600" : "text-red-600"}`}>
+                {score}%
+              </span>
+              <span className="text-[10px] text-gray-500 font-medium">Score</span>
+            </div>
+            <p className="text-base font-bold text-gray-800 mb-1">
+              {score >= 70 ? "🎉 Great job!" : score >= 50 ? "👍 Good effort!" : "📚 Keep practising!"}
+            </p>
+            <p className="text-xs text-gray-400 mb-5">
+              {answers.filter((a, i) => a === quiz.questions[i].correctIndex).length} correct out of {quiz.questions.length}
+            </p>
+
+            {/* Per-question review */}
+            <div className="w-full flex flex-col gap-2 max-h-64 overflow-y-auto mb-4">
+              {quiz.questions.map((q, qi) => {
+                const chosen  = answers[qi] as number;
+                const isRight = chosen === q.correctIndex;
+                return (
+                  <div key={q.id} className={`rounded-xl p-3 border text-sm ${isRight ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}>
+                    <div className="flex items-start gap-2 mb-1">
+                      <span className={`font-bold text-xs flex-shrink-0 ${isRight ? "text-emerald-600" : "text-red-600"}`}>{isRight ? "✓" : "✗"}</span>
+                      <span className="text-gray-700 text-xs font-medium">{q.question}</span>
+                    </div>
+                    {!isRight && (
+                      <div className="pl-4 text-xs space-y-0.5">
+                        <p className="text-red-600">Your answer: <span className="font-medium">{q.options[chosen]}</span></p>
+                        <p className="text-emerald-700">Correct: <span className="font-medium">{q.options[q.correctIndex]}</span></p>
+                      </div>
+                    )}
+                    {q.explanation && (
+                      <p className="pl-4 text-xs text-gray-500 italic mt-1">💡 {q.explanation}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={handleRetry}
+                className="text-sm border border-indigo-200 text-indigo-600 hover:bg-indigo-50 font-medium px-5 py-2 rounded-lg transition-colors"
+              >
+                Retry Quiz
+              </button>
+              <button
+                onClick={onClose}
+                className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-2 rounded-lg transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ──────────────────────────────────────────────────
 export default function StudentCoursesPage() {
   const {
@@ -181,6 +351,7 @@ export default function StudentCoursesPage() {
   const [expandedLesson, setExpLesson]  = useState<string | null>(null);
   const [expandedCourse, setExpCourse]  = useState<string | null>(null);
   const [activeAssessment, setActiveAssessment] = useState<{ assessment: Assessment; courseId: string } | null>(null);
+  const [activeQuiz, setActiveQuiz]     = useState<Quiz | null>(null);
 
   const myEnrollments   = enrollments.filter(e => e.studentId === STUDENT_ID);
   const enrolledIds     = new Set(myEnrollments.map(e => e.courseId));
@@ -305,24 +476,37 @@ export default function StudentCoursesPage() {
                           {isEnrolling ? <Loader2 size={12} className="animate-spin" /> : null}
                           {isEnrolling ? "Enrolling…" : "Enroll"}
                         </button>
-                      ) : !enrollment.completed ? (
-                        <button
-                          onClick={() => handleMarkComplete(enrollment)}
-                          className="text-xs text-green-600 hover:text-green-700 font-medium border border-green-200 hover:border-green-400 px-3 py-1.5 rounded-lg transition-all"
-                        >
-                          Mark Complete
-                        </button>
-                      ) : !enrollment.feedbackSubmitted ? (
-                        <button
-                          onClick={() => { const c = courses.find(x => x.id === course.id); if (c) { setFeedbackModal({ courseId: c.id, courseTitle: c.title, enrollmentId: enrollment.id }); setRating(5); setComment(""); }}}
-                          className="text-xs text-amber-600 hover:text-amber-700 font-medium border border-amber-200 hover:border-amber-400 px-3 py-1.5 rounded-lg transition-all"
-                        >
-                          ★ Leave Feedback
-                        </button>
                       ) : (
-                        <span className="text-[11px] text-gray-400 font-medium px-2 py-1.5">Feedback given ✓</span>
+                        <>
+                          {/* Primary: Start / Continue Learning */}
+                          <Link href={`/student/courses/${course.id}/learn`}>
+                            <button className="flex items-center gap-1.5 bg-[#1a237e] hover:bg-[#283593] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all">
+                              <Play size={11} />
+                              {enrollment.completed ? "Review Course" : "Start Learning"}
+                            </button>
+                          </Link>
+
+                          {/* Secondary actions */}
+                          {!enrollment.completed ? (
+                            <button
+                              onClick={() => handleMarkComplete(enrollment)}
+                              className="text-xs text-green-600 hover:text-green-700 font-medium border border-green-200 hover:border-green-400 px-3 py-1.5 rounded-lg transition-all"
+                            >
+                              Mark Complete
+                            </button>
+                          ) : !enrollment.feedbackSubmitted ? (
+                            <button
+                              onClick={() => { const c = courses.find(x => x.id === course.id); if (c) { setFeedbackModal({ courseId: c.id, courseTitle: c.title, enrollmentId: enrollment.id }); setRating(5); setComment(""); }}}
+                              className="text-xs text-amber-600 hover:text-amber-700 font-medium border border-amber-200 hover:border-amber-400 px-3 py-1.5 rounded-lg transition-all"
+                            >
+                              ★ Leave Feedback
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-gray-400 font-medium px-2 py-1.5">Feedback given ✓</span>
+                          )}
+                        </>
                       )}
-                      {enrollment && (courseLessons.length > 0 || assessmentList.length > 0) && (
+                      {enrollment && (courseLessons.length > 0 || assessmentList.length > 0 || (quiz && quiz.questions.length > 0)) && (
                         <button
                           onClick={() => setExpCourse(expanded ? null : course.id)}
                           className="flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-600 font-medium"
@@ -381,6 +565,32 @@ export default function StudentCoursesPage() {
                               </div>
                             );
                           })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Quiz */}
+                    {quiz && quiz.questions.length > 0 && (
+                      <div className="p-4 pt-2 border-t border-gray-100">
+                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Practice Quiz</p>
+                        <div className="flex items-center justify-between px-3 py-2.5 border border-indigo-200 rounded-xl bg-indigo-50/60">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                              <HelpCircle size={14} className="text-indigo-600" />
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-indigo-800">{quiz.title}</p>
+                              <p className="text-[10px] text-indigo-400 mt-0.5">
+                                {quiz.questions.length} question{quiz.questions.length !== 1 ? "s" : ""} · Practice anytime · No time limit
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setActiveQuiz(quiz)}
+                            className="flex-shrink-0 flex items-center gap-1.5 text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3 py-1.5 rounded-lg transition-all ml-3"
+                          >
+                            <HelpCircle size={12} /> Start Quiz
+                          </button>
                         </div>
                       </div>
                     )}
@@ -470,6 +680,14 @@ export default function StudentCoursesPage() {
           assessment={activeAssessment.assessment}
           courseId={activeAssessment.courseId}
           onClose={() => setActiveAssessment(null)}
+        />
+      )}
+
+      {/* Quiz Modal */}
+      {activeQuiz && (
+        <QuizModal
+          quiz={activeQuiz}
+          onClose={() => setActiveQuiz(null)}
         />
       )}
     </div>

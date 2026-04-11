@@ -9,10 +9,11 @@ import {
   Youtube, HelpCircle, ClipboardList,
   CheckCircle2, Clock, Target, Eye, EyeOff,
   ChevronDown, ChevronUp, Pencil, Save,
+  BookMarked, PenLine, Paperclip, Calendar, FileText,
 } from "lucide-react";
 import Link from "next/link";
 
-type Tab = "lessons" | "quiz" | "assessment";
+type Tab = "lessons" | "quiz" | "assessment" | "assignments";
 
 // ── Shared Question Builder ────────────────────────────────────
 function QuestionBuilder({
@@ -193,17 +194,20 @@ export default function ContentCreatorCoursePage({ params }: { params: Promise<{
   const { id } = use(params);
   const {
     courses, lessons, feedback, quizzes, assessments, attempts, enrollments,
+    assignments, submissions,
     addLesson, updateLesson, removeLesson,
     addQuizQuestion, removeQuizQuestion,
     createAssessment, updateAssessment, addAssessmentQuestion, removeAssessmentQuestion, removeAssessment,
+    createAssignmentItem, removeAssignmentItem,
   } = useCourseStore();
 
-  const course          = courses.find(c => c.id === id);
-  const courseLessons   = lessons.filter(l => l.courseId === id).sort((a, b) => a.order - b.order);
-  const courseFeedback  = feedback.filter(f => f.courseId === id);
-  const quiz            = quizzes.find(q => q.courseId === id);
+  const course            = courses.find(c => c.id === id);
+  const courseLessons     = lessons.filter(l => l.courseId === id).sort((a, b) => a.order - b.order);
+  const courseFeedback    = feedback.filter(f => f.courseId === id);
+  const quiz              = quizzes.find(q => q.courseId === id);
   const courseAssessments = assessments.filter(a => a.courseId === id);
-  const enrolled        = enrollments.filter(e => e.courseId === id).length;
+  const courseAssignments = assignments.filter(a => a.courseId === id);
+  const enrolled          = enrollments.filter(e => e.courseId === id).length;
 
   const [tab, setTab]             = useState<Tab>("lessons");
 
@@ -220,6 +224,14 @@ export default function ContentCreatorCoursePage({ params }: { params: Promise<{
   const [assessmentDesc, setAssessmentDesc]           = useState("");
   const [assessmentTime, setAssessmentTime]           = useState(30);
   const [assessmentPass, setAssessmentPass]           = useState(60);
+
+  // Assignment form
+  const [showAssignmentForm, setShowAssignmentForm] = useState(false);
+  const [asgTitle, setAsgTitle]       = useState("");
+  const [asgDesc, setAsgDesc]         = useState("");
+  const [asgDueDate, setAsgDueDate]   = useState("");
+  const [asgTypes, setAsgTypes]       = useState<("file"|"text")[]>(["file","text"]);
+  const [asgMaxWords, setAsgMaxWords] = useState("");
 
   if (!course) return (
     <div className="m-empty">
@@ -262,6 +274,18 @@ export default function ContentCreatorCoursePage({ params }: { params: Promise<{
     setShowAssessmentForm(false);
   };
 
+  const handleCreateAssignment = () => {
+    if (!asgTitle.trim() || !asgDueDate || asgTypes.length === 0) return;
+    createAssignmentItem({
+      courseId: id, courseTitle: course!.title,
+      title: asgTitle.trim(), description: asgDesc.trim(),
+      dueDate: asgDueDate, submissionTypes: asgTypes,
+      maxWords: asgMaxWords ? Number(asgMaxWords) : undefined,
+    });
+    setAsgTitle(""); setAsgDesc(""); setAsgDueDate(""); setAsgTypes(["file","text"]); setAsgMaxWords("");
+    setShowAssignmentForm(false);
+  };
+
   return (
     <div className="m-animate-fade-in">
       {/* Page header */}
@@ -291,6 +315,9 @@ export default function ContentCreatorCoursePage({ params }: { params: Promise<{
         </button>
         <button className={`m-tab${tab === "assessment" ? " active" : ""}`} onClick={() => setTab("assessment")}>
           <ClipboardList size={13} style={{ display: "inline", marginRight: 4 }} /> Assessments ({courseAssessments.length})
+        </button>
+        <button className={`m-tab${tab === "assignments" ? " active" : ""}`} onClick={() => setTab("assignments")}>
+          <BookMarked size={13} style={{ display: "inline", marginRight: 4 }} /> Assignments ({courseAssignments.length})
         </button>
       </div>
 
@@ -503,6 +530,207 @@ export default function ContentCreatorCoursePage({ params }: { params: Promise<{
               </p>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ── ASSIGNMENTS TAB ─────────────────────────────────────── */}
+      {tab === "assignments" && (
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-6)" }}>
+            <div>
+              <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--text-primary)" }}>Document Assignments</div>
+              <div style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)", marginTop: 2 }}>
+                Students submit either a written document or an uploaded file (.doc, .docx, .pdf, .txt)
+              </div>
+            </div>
+            <button
+              className="m-btn primary"
+              style={{ background: "var(--violet-400)", borderColor: "var(--violet-400)" }}
+              onClick={() => setShowAssignmentForm(true)}
+            >
+              <Plus size={14} /> New Assignment
+            </button>
+          </div>
+
+          {/* Create form modal */}
+          {showAssignmentForm && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}>
+              <div className="m-card m-animate-slide-up" style={{ width: "100%", maxWidth: 540, border: "1px solid var(--border-light)" }}>
+                <div className="m-card-header">
+                  <span className="m-card-title">Create Assignment</span>
+                  <button className="m-btn ghost sm icon-btn" onClick={() => setShowAssignmentForm(false)}><X size={16} /></button>
+                </div>
+                <div className="m-card-body" style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+                  <div>
+                    <label style={labelStyle}>Title *</label>
+                    <input className="m-input" value={asgTitle} onChange={e => setAsgTitle(e.target.value)} placeholder="e.g. Python Memory Management Write-up" />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Description / Instructions</label>
+                    <textarea
+                      className="m-input" style={{ height: 90, paddingTop: "var(--space-3)", resize: "vertical" }}
+                      value={asgDesc} onChange={e => setAsgDesc(e.target.value)}
+                      placeholder="Explain what students need to write about and what to include…"
+                    />
+                  </div>
+                  <div>
+                    <label style={labelStyle}><Calendar size={10} style={{ display:"inline", marginRight:4 }} />Due Date *</label>
+                    <input className="m-input" type="date" value={asgDueDate} onChange={e => setAsgDueDate(e.target.value)} />
+                  </div>
+
+                  {/* Submission type */}
+                  <div>
+                    <label style={labelStyle}>Allowed Submission Types *</label>
+                    <div style={{ display: "flex", gap: "var(--space-3)" }}>
+                      {(["file","text"] as const).map(t => (
+                        <label key={t} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", cursor: "pointer", fontSize: "var(--text-sm)", color: "var(--text-primary)" }}>
+                          <input
+                            type="checkbox"
+                            checked={asgTypes.includes(t)}
+                            onChange={() => {
+                              setAsgTypes(prev =>
+                                prev.includes(t)
+                                  ? prev.filter(x => x !== t)
+                                  : [...prev, t]
+                              );
+                            }}
+                            style={{ accentColor: "var(--violet-400)", width: 15, height: 15 }}
+                          />
+                          {t === "file"
+                            ? <><Paperclip size={13} style={{ color: "var(--violet-300)" }} /> Upload Document (.doc, .docx, .pdf, .txt)</>
+                            : <><PenLine size={13} style={{ color: "var(--violet-300)" }} /> Write Online (rich text editor)</>}
+                        </label>
+                      ))}
+                    </div>
+                    {asgTypes.length === 0 && (
+                      <div style={{ fontSize: "var(--text-xs)", color: "var(--rose-400)", marginTop: "var(--space-1)" }}>
+                        Select at least one submission type
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label style={labelStyle}>Word Limit (optional — for written submissions)</label>
+                    <input
+                      className="m-input" type="number" min={50} max={5000}
+                      value={asgMaxWords} onChange={e => setAsgMaxWords(e.target.value)}
+                      placeholder="e.g. 600  (leave blank for no limit)"
+                    />
+                  </div>
+                </div>
+                <div className="m-card-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-3)" }}>
+                  <button className="m-btn secondary" onClick={() => setShowAssignmentForm(false)}>Cancel</button>
+                  <button
+                    className="m-btn primary"
+                    style={{ background: "var(--violet-400)", borderColor: "var(--violet-400)" }}
+                    onClick={handleCreateAssignment}
+                    disabled={!asgTitle.trim() || !asgDueDate || asgTypes.length === 0}
+                  >
+                    <Save size={12} /> Create Assignment
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {courseAssignments.length === 0 && !showAssignmentForm && (
+            <div className="m-empty">
+              <div className="m-empty-icon"><BookMarked size={22} /></div>
+              <div className="m-empty-title">No assignments yet</div>
+              <div className="m-empty-desc">
+                Create document-based assignments. Students can submit a file upload (.doc, .docx, .pdf) or write directly online.
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+            {courseAssignments.map(asg => {
+              const subCount  = submissions.filter(s => s.assignmentId === asg.id).length;
+              const due       = new Date(asg.dueDate);
+              const now       = new Date();
+              const diffDays  = Math.ceil((due.getTime() - now.getTime()) / 86_400_000);
+              const overdue   = diffDays < 0;
+              const dueSoon   = !overdue && diffDays <= 3;
+
+              return (
+                <div key={asg.id} className="m-card">
+                  <div className="m-card-header">
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                        <span className="m-card-title">{asg.title}</span>
+                        <span className={`m-badge ${overdue ? "rose" : dueSoon ? "amber" : "muted"}`}>
+                          {overdue ? "Overdue" : dueSoon ? `Due in ${diffDays}d` : due.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" })}
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-1)", flexWrap: "wrap" }}>
+                        {asg.submissionTypes.map(t => (
+                          <span key={t} style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 4 }}>
+                            {t === "file" ? <><Paperclip size={11} /> File Upload</> : <><PenLine size={11} /> Write Online</>}
+                          </span>
+                        ))}
+                        {asg.maxWords && (
+                          <span style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
+                            · max {asg.maxWords} words
+                          </span>
+                        )}
+                        <span style={{ fontSize: "var(--text-xs)", color: "var(--violet-300)" }}>
+                          <FileText size={11} style={{ display: "inline", marginRight: 3 }} />
+                          {subCount} submission{subCount !== 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      className="m-btn ghost sm icon-btn"
+                      style={{ color: "var(--rose-400)", flexShrink: 0 }}
+                      onClick={() => removeAssignmentItem(asg.id)}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                  {asg.description && (
+                    <div style={{ padding: "var(--space-3) var(--space-5) var(--space-4)", fontSize: "var(--text-sm)", color: "var(--text-muted)", borderTop: "1px solid var(--border-subtle)" }}>
+                      {asg.description}
+                    </div>
+                  )}
+
+                  {/* Submissions from students */}
+                  {subCount > 0 && (
+                    <div style={{ padding: "var(--space-3) var(--space-5) var(--space-4)", borderTop: "1px solid var(--border-subtle)" }}>
+                      <div style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: "var(--space-3)" }}>
+                        Student Submissions ({subCount})
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                        {submissions.filter(s => s.assignmentId === asg.id).map((sub, i) => (
+                          <div key={sub.id} style={{
+                            display: "flex", alignItems: "center", gap: "var(--space-3)",
+                            padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius-md)",
+                            background: "var(--bg-overlay)", border: "1px solid var(--border-subtle)",
+                          }}>
+                            <div style={{ width: 24, height: 24, borderRadius: "50%", background: "rgba(102,85,211,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: "var(--violet-300)", flexShrink: 0 }}>
+                              {i + 1}
+                            </div>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: "var(--text-xs)", color: "var(--text-primary)", fontWeight: 500 }}>
+                                {sub.type === "file"
+                                  ? <><Paperclip size={11} style={{ display: "inline", marginRight: 4 }} />{sub.fileName}</>
+                                  : <><PenLine size={11} style={{ display: "inline", marginRight: 4 }} />{sub.wordCount} words written</>}
+                              </div>
+                              <div style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
+                                {new Date(sub.submittedAt).toLocaleDateString()}
+                              </div>
+                            </div>
+                            <span className={`m-badge ${sub.status === "graded" ? "sage" : sub.status === "reviewed" ? "amber" : "muted"}`} style={{ flexShrink: 0 }}>
+                              {sub.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

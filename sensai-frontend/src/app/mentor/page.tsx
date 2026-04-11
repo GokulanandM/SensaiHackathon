@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useMentor } from "@/context/MentorContext";
 import { useCourseStore } from "@/context/CourseContext";
-import { TrendingUp, TrendingDown, Minus, AlertTriangle, ChevronRight, BarChart2, BookOpen, Users } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, ChevronRight, BarChart2, BookOpen, Users } from "lucide-react";
+import LearnerProfileModal from "@/components/mentor/LearnerProfileModal";
+import AIIntelligenceHub from "@/components/shared/AIIntelligenceHub";
+import { buildMentorContext } from "@/lib/aiInsights";
 
 function avatarColor(id: string) {
   const colors = ["sage", "violet", "amber", "rose", "ink"];
@@ -12,20 +16,23 @@ function avatarColor(id: string) {
 
 export default function MentorDashboard() {
   const { learners, priorityLearners, moduleAnalytics, selectedCohort } = useMentor();
-  const { courses, enrollments } = useCourseStore();
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { courses, enrollments, feedback } = useCourseStore();
+  const router = useRouter();
+  const [expandedId, setExpandedId]       = useState<string | null>(null);
+  const [profileId, setProfileId]         = useState<string | null>(null);
 
   const activeCourses    = courses.filter(c => c.status === "active");
   const totalEnrollments = enrollments.length;
   const completedCount   = enrollments.filter(e => e.completed).length;
 
+  const mentorAIContext = useMemo(() => buildMentorContext({
+    learners, priorityLearners, moduleAnalytics, courses, enrollments, feedback, selectedCohort,
+  }), [learners, priorityLearners, moduleAnalytics, courses, enrollments, feedback, selectedCohort]);
+
   const atRisk     = learners.filter(l => l.risk_level === "high").length;
   const declining  = learners.filter(l => l.trend_label === "declining").length;
   const improving  = learners.filter(l => l.trend_label === "improving").length;
   const avgScore   = (learners.reduce((s, l) => s + l.avg_score, 0) / learners.length || 0).toFixed(1);
-
-  // worst module (highest fail rate) per cohort selection
-  const worstModule = [...moduleAnalytics].sort((a, b) => b.fail_rate_pct - a.fail_rate_pct)[0];
 
   const trendIcon = (label: string) => {
     if (label === "improving") return <TrendingUp size={12} />;
@@ -34,6 +41,7 @@ export default function MentorDashboard() {
   };
 
   return (
+    <>
     <div className="m-animate-fade-in">
       {/* Page header */}
       <div className="m-page-header">
@@ -71,23 +79,6 @@ export default function MentorDashboard() {
         </div>
       </div>
 
-      {/* Worst module alert */}
-      {worstModule && worstModule.fail_rate_pct > 0 && (
-        <div
-          className="m-insight-panel m-animate-slide-up"
-          style={{ borderColor: "rgba(214,52,96,0.3)", background: "rgba(214,52,96,0.05)", marginBottom: "var(--space-8)" }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-2)" }}>
-            <AlertTriangle size={16} style={{ color: "var(--rose-400)" }} />
-            <h4 style={{ margin: 0 }}>Module Alert — {worstModule.module_name}</h4>
-          </div>
-          <p>
-            <strong style={{ color: "var(--rose-400)" }}>{worstModule.fail_rate_pct}% fail rate</strong> in{" "}
-            {worstModule.cohort}. Common error: <code>{worstModule.common_error_tag}</code>. Avg retries:{" "}
-            {worstModule.avg_retries}. Dropout: {worstModule.dropout_rate_pct}%.
-          </p>
-        </div>
-      )}
 
       {/* Two column: priority queue + module analytics */}
       <div className="m-two-col" style={{ marginBottom: "var(--space-8)" }}>
@@ -127,8 +118,18 @@ export default function MentorDashboard() {
                       </p>
                       <p>{l.insight_summary}</p>
                       <div style={{ marginTop: "var(--space-3)", display: "flex", gap: "var(--space-2)" }}>
-                        <button className="m-btn primary sm">Schedule 1:1</button>
-                        <button className="m-btn secondary sm">View profile</button>
+                        <button
+                          className="m-btn primary sm"
+                          onClick={() => router.push(`/mentor/sessions/1on1?id=${l.learner_id}`)}
+                        >
+                          Schedule 1:1
+                        </button>
+                        <button
+                          className="m-btn secondary sm"
+                          onClick={() => setProfileId(l.learner_id)}
+                        >
+                          View profile
+                        </button>
                       </div>
                     </div>
                   )}
@@ -344,6 +345,22 @@ export default function MentorDashboard() {
           </div>
         )}
       </div>
+      {/* AI Intelligence Panel */}
+      <AIIntelligenceHub
+        persona="mentor"
+        contextData={mentorAIContext}
+        variant="dark"
+        cacheKey={selectedCohort}
+      />
     </div>
+
+    {/* Learner Profile Modal */}
+    {profileId && (
+      <LearnerProfileModal
+        learnerId={profileId}
+        onClose={() => setProfileId(null)}
+      />
+    )}
+    </>
   );
 }

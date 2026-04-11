@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
+import { applySeedData } from "@/lib/seedData";
 import {
   Course, Enrollment, Lesson, CourseFeedback, Quiz, QuizQuestion, Assessment, AssessmentAttempt,
   Assignment, Submission,
@@ -11,7 +12,8 @@ import {
   getQuizzes, saveQuiz, deleteQuiz,
   getAssessments, saveAssessment, deleteAssessment,
   getAttempts, saveAttempt,
-  getAssignments, saveSubmission, getSubmissions,
+  getAssignments, saveAssignmentItem, deleteAssignmentItem,
+  saveSubmission, getSubmissions,
   uid,
 } from "@/lib/courseStore";
 
@@ -60,6 +62,9 @@ interface CourseContextValue {
   submissions: Submission[];
   submitAssignment: (data: Omit<Submission, "id" | "submittedAt" | "status">) => void;
   getStudentSubmissionFor: (assignmentId: string, studentId: string) => Submission | undefined;
+  // Content Creator
+  createAssignmentItem: (data: Omit<Assignment, "id" | "createdAt">) => void;
+  removeAssignmentItem: (id: string) => void;
 }
 
 const CourseContext = createContext<CourseContextValue | null>(null);
@@ -87,7 +92,10 @@ export function CourseStoreProvider({ children }: { children: ReactNode }) {
     setSubmissions(getSubmissions());
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    applySeedData();   // no-op if data already exists
+    refresh();
+  }, [refresh]);
 
   // ── Operator ──────────────────────────────────────────────────
   const createCourse = useCallback((data: Omit<Course, "id" | "enrolledCount" | "lessonCount" | "createdAt">) => {
@@ -208,6 +216,16 @@ export function CourseStoreProvider({ children }: { children: ReactNode }) {
     return submissions.find(s => s.assignmentId === assignmentId && s.studentId === studentId);
   }, [submissions]);
 
+  const createAssignmentItem = useCallback((data: Omit<Assignment, "id" | "createdAt">) => {
+    saveAssignmentItem({ ...data, id: uid(), createdAt: new Date().toISOString().split("T")[0] });
+    refresh();
+  }, [refresh]);
+
+  const removeAssignmentItem = useCallback((id: string) => {
+    deleteAssignmentItem(id);
+    refresh();
+  }, [refresh]);
+
   return (
     <CourseContext.Provider value={{
       courses, enrollments, lessons, feedback, quizzes, assessments, attempts,
@@ -219,6 +237,7 @@ export function CourseStoreProvider({ children }: { children: ReactNode }) {
       saveQuizForCourse, addQuizQuestion, removeQuizQuestion, removeQuiz,
       createAssessment, updateAssessment, addAssessmentQuestion, removeAssessmentQuestion, removeAssessment,
       submitAssignment, getStudentSubmissionFor,
+      createAssignmentItem, removeAssignmentItem,
     }}>
       {children}
     </CourseContext.Provider>
